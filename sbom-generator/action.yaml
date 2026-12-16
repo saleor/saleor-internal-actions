@@ -18,6 +18,9 @@ inputs:
       ("Project Types" column).
 
       Default: scan all.
+  max_mem_mb:
+    description: >-
+      Maximum allowed heap size in megabytes, e.g., 4096, or 8192.
 runs:
   using: composite
   steps:
@@ -52,6 +55,7 @@ runs:
         CONF_PROJECT_DIR: "${{ inputs.project_path }}"
         CONF_ECOSYSTEMS: "${{ inputs.ecosystems }}"
         CONF_RESULT_PATH: "${{ inputs.sbom_path }}"
+        CONF_MAX_MEM_MB: ${{ inputs.max_mem_mb }}
         # Where cdxgen is installed (binary path)
         CDXGEN_BIN: ${{ steps.cdxgen-install.outputs.bin }}
       run: |

@@ -46,6 +46,11 @@ on:
         description: >-
           Whether the workflow is being dispatched from the same GitHub repository
           as the location of this workflow. False if it is another repository.
+      cdxgen_max_mem_mb:
+        type: string
+        default: ""
+        description: >
+          Maximum memory allowed for cdxgen. Value is in megabytes, e.g., 1024 for 1 GB.
 
     outputs:
       check_conclusion:
@@ -79,6 +84,7 @@ jobs:
         with:
           sbom_path: "./bom.json"
           ecosystems: ${{ inputs.ecosystems }}
+          max_mem_mb: ${{ inputs.cdxgen_max_mem_mb }}
 
       # When not running inside the same repository as the action,
       # use the action version as we cannot access our files inside
@@ -89,6 +95,7 @@ jobs:
         with:
           sbom_path: "./bom.json"
           ecosystems: ${{ inputs.ecosystems }}
+          max_mem_mb: ${{ inputs.cdxgen_max_mem_mb }}
 
       # Send the results to the next job ('analyze-licenses').
       - name: Upload Results

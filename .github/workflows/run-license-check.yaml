@@ -48,6 +48,11 @@ on:
         description: >-
           Whether the workflow is being dispatched from the same GitHub repository
           as the location of this workflow. False if it is another repository.
+      cdxgen_max_mem_mb:
+        type: string
+        default: ""
+        description: >
+          Maximum memory allowed for cdxgen. Value is in megabytes, e.g., 1024 for 1 GB.
 
 permissions:
   contents: read
@@ -72,6 +77,7 @@ jobs:
       output_summary_artifact_name: Grant Summary (base branch)
       output_sbom_artifact_name: SBOM (base branch)
       is_same_repository: ${{ inputs.is_same_repository }}
+      cdxgen_max_mem_mb: ${{ inputs.cdxgen_max_mem_mb }}
 
   check-licenses-head-ref:
     name: Check Licenses (HEAD)
@@ -82,13 +88,14 @@ jobs:
     with:
       # Blank 'checkout_ref' to leave it up to 'actions/checkout' to use
       # the correct ref from the pull_request event.
-      checkout_ref: "" 
+      checkout_ref: ""
       rules: ${{ inputs.rules }}
       ecosystems: ${{ inputs.ecosystems }}
       output_formats: html tsv
       output_summary_artifact_name: Grant Summary (HEAD)
       output_sbom_artifact_name: SBOM (HEAD)
       is_same_repository: ${{ inputs.is_same_repository }}
+      cdxgen_max_mem_mb: ${{ inputs.cdxgen_max_mem_mb }}
 
   # 1. Takes a grant HTML result as input,
   # 2. Send a GitHub pull request comment with the HTML contents.
@@ -198,7 +205,7 @@ jobs:
               printf "Did not find find HTML result file: %s\n" "$HTML_FILE_PATH"
               exit 1
           fi
-          
+
           # Validate length doesn't not exceed GitHub limits.
           body_length=$(wc -m "$HTML_FILE_PATH" | cut -d' ' -f1)
           if [ "$body_length" -gt 65536 ]; then
@@ -231,9 +238,9 @@ jobs:
           test -z "${RUNNER_DEBUG+x}" || set -x
 
           endpoint="/repos/${GITHUB_REPOSITORY}/issues"
-          
+
           cmd_args=()
-          
+
           # Run 'gh api' comment silently if runner is not in debug mode.
           test -n "${RUNNER_DEBUG+x}" || cmd_args+=( "--silent" )
 
@@ -246,9 +253,9 @@ jobs:
               method=PATCH
               endpoint="${endpoint}/comments/${OLD_COMMENT_ID}"
           fi
-          
+
           printf "Creating or updating comment at %s (%s)\n" "$endpoint" "$method" >&2
-          
+
           gh api \
               --method "$method" \
               -H "Accept: application/vnd.github+json" \
