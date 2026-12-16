@@ -91,7 +91,7 @@ jobs:
       # reusable workflows.
       - if: ${{ !inputs.is_same_repository }}
         name: Generate SBOM
-        uses: saleor/saleor-internal-actions/sbom-generator@63874d11a102a6998c380bc5cfbcd88f7965971f # v1.13.1
+        uses: saleor/saleor-internal-actions/sbom-generator@feat/sbom/allow-custom-max-memory # v1.13.1
         with:
           sbom_path: "./bom.json"
           ecosystems: ${{ inputs.ecosystems }}
