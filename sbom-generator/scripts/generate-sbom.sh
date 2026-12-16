@@ -20,6 +20,17 @@ if [[ -n "${RUNNER_DEBUG+x}" ]]; then
     export CDXGEN_DEBUG_MODE=debug
 fi
 
+max_mem=${CONF_MAX_MEM_MB:-}
+node_opts=()
+if [[ -n "$max_mem" ]]; then
+    if ! [[ "$max_mem" =~ ^[0-9]+$ ]]; then
+        log "Invalid usage: CONF_MAX_MEM_MB must be a number"
+        exit 2
+    fi
+
+    node_opts+=("--max-old-space-size=$max_mem")
+fi
+
 # User provided preferences:
 # - CONF_PROJECT_DIR: the path of the project to scan (relative or absolute).
 # - CONF_ECOSYSTEMS: list of ecosystems to scan (e.g., python), whitespace separated.
@@ -47,4 +58,4 @@ done
 
 # Generate the BOM.
 log "Generating SBOM..."
-FETCH_LICENSE=true "$CDXGEN_BIN" "${cmd_args[@]}"
+FETCH_LICENSE=true NODE_OPTIONS="${node_opts[*]}" "$CDXGEN_BIN" "${cmd_args[@]}"

@@ -46,6 +46,11 @@ on:
         description: >-
           Whether the workflow is being dispatched from the same GitHub repository
           as the location of this workflow. False if it is another repository.
+      cdxgen_max_mem_mb:
+        type: string
+        default: ""
+        description: >
+          Maximum memory allowed for cdxgen. Value is in megabytes, e.g., 1024 for 1 GB.
 
     outputs:
       check_conclusion:
@@ -79,16 +84,18 @@ jobs:
         with:
           sbom_path: "./bom.json"
           ecosystems: ${{ inputs.ecosystems }}
+          max_mem_mb: ${{ inputs.cdxgen_max_mem_mb }}
 
       # When not running inside the same repository as the action,
       # use the action version as we cannot access our files inside
       # reusable workflows.
       - if: ${{ !inputs.is_same_repository }}
         name: Generate SBOM
-        uses: saleor/saleor-internal-actions/sbom-generator@63874d11a102a6998c380bc5cfbcd88f7965971f # v1.13.1
+        uses: saleor/saleor-internal-actions/sbom-generator@feat/sbom/allow-custom-max-memory # v1.13.1
         with:
           sbom_path: "./bom.json"
           ecosystems: ${{ inputs.ecosystems }}
+          max_mem_mb: ${{ inputs.cdxgen_max_mem_mb }}
 
       # Send the results to the next job ('analyze-licenses').
       - name: Upload Results
